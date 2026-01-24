@@ -26,12 +26,12 @@ export const sendResetPasswordEmail = async (email: string, token: string) => {
 
     try {
         const mailOptions = {
-            from: `"FaithConnect" <${process.env.GMAIL_USER}>`,
+            from: `"Floxy" <${process.env.GMAIL_USER}>`,
             to: email,
-            subject: 'Reset Your FaithConnect Password',
+            subject: 'Reset Your Floxy Password',
             html: `
                 <div style="font-family: sans-serif; padding: 20px; color: #333; max-width: 600px; margin: auto; border: 1px solid #eee; border-radius: 10px;">
-                    <h2 style="color: #003366; text-align: center;">FaithConnect</h2>
+                    <h2 style="color: #003366; text-align: center;">Floxy</h2>
                     <h3 style="text-align: center;">Password Reset Request</h3>
                     <p>We received a request to reset your password. Click the button below to continue:</p>
                     <div style="text-align: center;">
@@ -55,12 +55,12 @@ export const sendVerificationEmail = async (email: string, token: string) => {
 
     try {
         const mailOptions = {
-            from: `"FaithConnect" <${process.env.GMAIL_USER}>`,
+            from: `"Floxy" <${process.env.GMAIL_USER}>`,
             to: email,
-            subject: 'Verify Your FaithConnect Account',
+            subject: 'Verify Your Floxy Account',
             html: `
                 <div style="font-family: sans-serif; padding: 20px; color: #333; max-width: 600px; margin: auto; border: 1px solid #eee; border-radius: 10px;">
-                    <h2 style="color: #003366; text-align: center;">FaithConnect</h2>
+                    <h2 style="color: #003366; text-align: center;">Floxy</h2>
                     <h3 style="text-align: center;">Welcome!</h3>
                     <p>Please verify your email address to complete your account setup:</p>
                     <div style="text-align: center;">

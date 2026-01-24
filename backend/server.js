@@ -17,7 +17,7 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'healthy',
-    project: 'Faith Connect',
+    project: 'Floxy',
     database: 'SQLite + Firebase',
     timestamp: new Date().toISOString(),
     endpoints: {

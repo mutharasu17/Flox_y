@@ -33,7 +33,7 @@ const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
 
             Alert.alert(
                 'Success',
-                'A password reset link has been sent to your email from FaithConnect.',
+                'A password reset link has been sent to your email from Floxy.',
                 [{ text: 'OK', onPress: () => navigation.goBack() }]
             );
         } catch (error: any) {

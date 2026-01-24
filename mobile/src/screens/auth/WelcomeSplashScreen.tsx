@@ -28,7 +28,7 @@ const WelcomeSplashScreen: React.FC<Props> = ({ navigation }) => {
             style={styles.container}
         >
             <View style={styles.content}>
-                <Text style={styles.title}>Welcome to FaithConnect</Text>
+                <Text style={styles.title}>Welcome to Floxy</Text>
                 <Text style={styles.subtitle}>Your faith community, always with you</Text>
             </View>
         </LinearGradient>
