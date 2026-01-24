@@ -1,0 +1,42 @@
+/*
+// FIRESTORE RULES SNIPPET
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Users Collection
+    match /users/{userId} {
+      // PROD RULE: Only allow user to modify their own doc
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // USERNAME LOCK RULE (Optional Strict Mode):
+      // prevent changing username if it's already set
+      // allow update: if request.auth != null && request.auth.uid == userId
+      //               && (resource.data.username == null || resource.data.username == request.resource.data.username);
+    }
+    
+    // INDEX REQUIREMENT:
+    // Collection: 'users'
+    // Fields: 'username' Ascending
+    // (Required for: where('username', '==', value))
+  }
+}
+
+// PRISMA SCHEMA SNIPPET (schema.prisma)
+
+model User {
+  id          String   @id @default(uuid())
+  firebaseUID String   @unique
+  username    String?  @unique  // Core unique constraint
+  email       String
+  displayName String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // ... other relations
+}
+
+// MIGRATION NOTES:
+// Run: npx prisma migrate dev --name add_username_field
+*/

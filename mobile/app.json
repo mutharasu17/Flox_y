@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Faith Connect",
+    "slug": "faith-connect",
+    "version": "1.0.0",
+    "scheme": "faithconnect",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": false,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yourcompany.faithconnect"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.yourcompany.faithconnect"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
