@@ -30,7 +30,7 @@ app.use('/api/sermons', sermonRoutes);
 
 app.get('/', (req, res) => {
     res.json({
-        message: 'FaithConnect API',
+        message: 'Floxy API',
         status: 'running',
         endpoints: {
             health: 'GET /health',

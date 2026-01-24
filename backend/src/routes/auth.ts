@@ -155,7 +155,7 @@ router.get('/verify-email', async (req, res) => {
                 <h1 style="color: #0088cc;">Email Verified!</h1>
                 <p style="font-size: 18px; color: #444;">Thank you, <b>${verification.email}</b>. Your account is now fully verified.</p>
                 <div style="margin-top: 30px; padding: 20px; background-color: #f0f9ff; border-radius: 10px;">
-                    <p>You can now return to the <b>FaithConnect</b> app and enjoy all the features!</p>
+                    <p>You can now return to the <b>Floxy</b> app and enjoy all the features!</p>
                 </div>
             </div>
         `);

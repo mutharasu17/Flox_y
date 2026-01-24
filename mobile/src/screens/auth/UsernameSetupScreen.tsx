@@ -154,7 +154,7 @@ export default function UsernameSetupScreen() {
                     {loading ? (
                         <ActivityIndicator color="#FFF" />
                     ) : (
-                        <Text style={styles.buttonText}>Start FaithConnect</Text>
+                        <Text style={styles.buttonText}>Start Floxy</Text>
                     )}
                 </TouchableOpacity>
             </KeyboardAvoidingView>

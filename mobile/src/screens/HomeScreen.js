@@ -29,7 +29,7 @@ const HomeScreen = ({ navigation }) => {
         <SafeAreaView style={styles.container}>
             {/* Header */}
             <View style={styles.header}>
-                <Text style={styles.headerTitle}>FaithConnect</Text>
+                <Text style={styles.headerTitle}>Floxy</Text>
             </View>
 
             {/* Tab Selector */}
