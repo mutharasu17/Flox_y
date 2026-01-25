@@ -16,8 +16,9 @@ try {
   console.log(`   Service Account: ${serviceAccount.client_email}`);
   
 } catch (error) {
-  console.error('❌ Firebase Admin initialization failed:', error.message);
-  process.exit(1);
+  console.warn('⚠️ Firebase Admin initialization warning:', error.message);
+  console.warn('👉 To fix this, place your serviceAccountKey.json in the backend directory.');
+  console.warn('👉 The server will continue to run, but Firebase features may not work.');
 }
 
 module.exports = admin;

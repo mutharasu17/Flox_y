@@ -1,15 +1,16 @@
 export const Colors = {
-    primary: '#1A365D',
-    secondary: '#D4AF37', // Gold
-    background: '#F8F9FA',
+    primary: '#1e3a8a', // Deep Royal Blue
+    secondary: '#22d3ee', // Cyan Electric
+    background: '#0f172a', // Midnight Blue
+    card: 'rgba(255, 255, 255, 0.05)',
     white: '#FFFFFF',
-    text: '#333333',
-    textLight: '#666666',
-    border: '#E0E0E0',
-    error: '#FF3B30',
-    success: '#34C759',
-    messageOwn: '#DCF8C6',
-    messageOther: '#FFFFFF',
+    text: '#FFFFFF',
+    textLight: '#94a3b8',
+    border: 'rgba(255, 255, 255, 0.1)',
+    error: '#f87171',
+    success: '#4ade80',
+    messageOwn: '#1e40af',
+    messageOther: 'rgba(255, 255, 255, 0.1)',
 };
 
 export const Spacing = {
@@ -20,6 +21,6 @@ export const Spacing = {
 };
 
 export const Fonts = {
-    regular: 'System', // Use system font
+    regular: 'System',
     bold: 'System',
 };

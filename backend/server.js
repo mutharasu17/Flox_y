@@ -13,6 +13,16 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// ===== WELCOME ROUTE =====
+app.get('/', (req, res) => {
+  res.json({
+    message: '🎉 Floxy Backend is Running!',
+    status: 'online',
+    port: PORT,
+    endpoints: ['/api/health', '/api/firebase-status']
+  });
+});
+
 // ===== PUBLIC ENDPOINTS =====
 app.get('/api/health', (req, res) => {
   res.json({
@@ -55,24 +65,24 @@ app.get('/api/user/profile', authenticateUser, async (req, res) => {
     const user = await prisma.user.findUnique({
       where: { id: req.user.id },
       include: {
-        posts: { 
+        posts: {
           orderBy: { createdAt: 'desc' },
           include: { likes: true, comments: true }
         },
-        prayerRequests: { 
+        prayerRequests: {
           orderBy: { createdAt: 'desc' },
           include: { prayers: true }
         },
-        followers: { 
+        followers: {
           include: { follower: true }
         },
-        following: { 
+        following: {
           include: { following: true }
         },
         sermonLikes: true
       }
     });
-    
+
     res.json({
       success: true,
       user: {
@@ -102,11 +112,11 @@ app.get('/api/user/profile', authenticateUser, async (req, res) => {
 app.post('/api/posts', authenticateUser, async (req, res) => {
   try {
     const { content } = req.body;
-    
+
     if (!content || content.trim().length === 0) {
       return res.status(400).json({ error: 'Post content is required' });
     }
-    
+
     const post = await prisma.post.create({
       data: {
         content: content.trim(),
@@ -119,7 +129,7 @@ app.post('/api/posts', authenticateUser, async (req, res) => {
         comments: true
       }
     });
-    
+
     res.json({ success: true, post });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -133,14 +143,14 @@ app.get('/api/posts', authenticateUser, async (req, res) => {
       include: {
         author: true,
         likes: { include: { user: true } },
-        comments: { 
+        comments: {
           include: { author: true },
           orderBy: { createdAt: 'asc' }
         }
       },
       orderBy: { createdAt: 'desc' }
     });
-    
+
     res.json({ success: true, posts });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -151,11 +161,11 @@ app.get('/api/posts', authenticateUser, async (req, res) => {
 app.post('/api/prayers', authenticateUser, async (req, res) => {
   try {
     const { content } = req.body;
-    
+
     if (!content || content.trim().length === 0) {
       return res.status(400).json({ error: 'Prayer content is required' });
     }
-    
+
     const prayerRequest = await prisma.prayerRequest.create({
       data: {
         content: content.trim(),
@@ -167,7 +177,7 @@ app.post('/api/prayers', authenticateUser, async (req, res) => {
         prayers: true
       }
     });
-    
+
     res.json({ success: true, prayerRequest });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -178,7 +188,7 @@ app.post('/api/prayers', authenticateUser, async (req, res) => {
 app.post('/api/posts/:postId/like', authenticateUser, async (req, res) => {
   try {
     const { postId } = req.params;
-    
+
     const like = await prisma.postLike.create({
       data: {
         postId,
@@ -188,7 +198,7 @@ app.post('/api/posts/:postId/like', authenticateUser, async (req, res) => {
       },
       include: { post: true, user: true }
     });
-    
+
     res.json({ success: true, like });
   } catch (error) {
     if (error.code === 'P2002') { // Unique constraint violation

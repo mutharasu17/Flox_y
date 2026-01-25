@@ -1,0 +1,19 @@
+--- Email Service Init ---
+User: undefined
+Pass Length: undefined
+⚠️ Firebase Admin (TS) initialization warning: Cannot find module '/Users/mutharasu/floxy /Flox-Y/backend/serviceAccountKey.json'
+Require stack:
+- /Users/mutharasu/floxy /Flox-Y/backend/src/config/firebase-admin.ts
+✅ Server running on http://localhost:5001
+[2026-01-24T17:40:06.868Z] POST /api/auth/sync-firebase-user
+[2026-01-24T17:40:35.948Z] POST /api/users/setup-username
+--- Setup Username Started ---
+Payload: {
+  firebaseUID: 'TTxCm8CeVDgy2gNMo39WxHuBLCI2',
+  username: 't_1',
+  email: 't1@gmail.com',
+  displayName: 'T'
+}
+Upserting user for UID: TTxCm8CeVDgy2gNMo39WxHuBLCI2
+Successfully set username for: t1@gmail.com
+[2026-01-24T17:41:51.659Z] POST /api/auth/sync-firebase-user

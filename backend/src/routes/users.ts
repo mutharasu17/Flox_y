@@ -29,22 +29,37 @@ router.post('/setup-username', async (req, res) => {
             return res.status(400).json({ success: false, message: 'Username is already taken' });
         }
 
-        // 2. Upsert User
-        console.log('Upserting user for UID:', firebaseUID);
-        const user = await prisma.user.upsert({
-            where: { firebaseUID },
-            update: {
-                username,
-                ...(email ? { email } : {}),
-                ...(displayName ? { displayName } : {}),
-            },
-            create: {
-                firebaseUID,
-                username,
-                email: email || '',
-                displayName: displayName || '',
-            },
-        });
+        // 2. Fast User Upsert - Optimized for speed
+        console.log('Fast upserting user for UID:', firebaseUID);
+        
+        let user;
+        
+        try {
+            // Try direct update first (most common case)
+            user = await prisma.user.update({
+                where: { firebaseUID },
+                data: {
+                    username,
+                    ...(displayName ? { displayName } : {}),
+                },
+            });
+            console.log('Updated existing user:', user.email);
+        } catch (updateError: any) {
+            // If user doesn't exist, create new one
+            if (updateError.code === 'P2025') {
+                user = await prisma.user.create({
+                    data: {
+                        firebaseUID,
+                        username,
+                        email: email || '',
+                        displayName: displayName || '',
+                    },
+                });
+                console.log('Created new user:', user.email);
+            } else {
+                throw updateError;
+            }
+        }
 
         console.log('Successfully set username for:', user.email);
         return res.json({ success: true, user });

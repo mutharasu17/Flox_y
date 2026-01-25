@@ -1,173 +1,151 @@
-import React, { useState, useRef } from 'react';
-import { View, Text, StyleSheet, FlatList, Dimensions, TouchableOpacity } from 'react-native';
-import { StackNavigationProp } from '@react-navigation/stack';
-import { Ionicons } from '@expo/vector-icons';
-import Colors from '../../constants/Colors';
-import Typography from '../../constants/Typography';
-import Spacing from '../../constants/Spacing';
+import React from 'react';
+import { View, Text, TouchableOpacity, Image, StyleSheet, Dimensions } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ArrowRight } from 'lucide-react-native';
+import Animated, { FadeInUp, FadeInDown } from 'react-native-reanimated';
+import { BackgroundGradient } from '../../components/common/BackgroundGradient';
+import { AnimatedPlanet } from '../../components/common/AnimatedPlanet';
 import { AuthStackParamList } from '../../navigation/types';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const { width } = Dimensions.get('window');
 
-type OnboardingScreenNavigationProp = StackNavigationProp<AuthStackParamList, 'Onboarding'>;
+type OnboardingScreenNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Onboarding'>;
 
 interface Props {
     navigation: OnboardingScreenNavigationProp;
 }
 
-const slides = [
-    {
-        id: '1',
-        icon: 'book-outline' as keyof typeof Ionicons.glyphMap,
-        title: 'Grow in Faith',
-        description: 'Access inspiring sermons anytime, anywhere',
-    },
-    {
-        id: '2',
-        icon: 'hand-right-outline' as keyof typeof Ionicons.glyphMap,
-        title: 'Never Pray Alone',
-        description: 'Share requests and support your faith family',
-    },
-    {
-        id: '3',
-        icon: 'calendar-outline' as keyof typeof Ionicons.glyphMap,
-        title: 'Stay Connected',
-        description: 'Events, music, and community in one place',
-    },
-];
-
 const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const flatListRef = useRef<FlatList>(null);
-
-    const handleNext = () => {
-        if (currentIndex < slides.length - 1) {
-            flatListRef.current?.scrollToIndex({ index: currentIndex + 1 });
-        } else {
-            navigation.replace('AuthOptions');
-        }
-    };
-
-    const handleSkip = () => {
-        navigation.replace('AuthOptions');
-    };
-
-    const renderSlide = ({ item }: { item: typeof slides[0] }) => (
-        <View style={styles.slide}>
-            <Ionicons name={item.icon} size={100} color={Colors.gold} />
-            <Text style={styles.slideTitle}>{item.title}</Text>
-            <Text style={styles.slideDescription}>{item.description}</Text>
-        </View>
-    );
-
     return (
-        <View style={styles.container}>
-            <TouchableOpacity style={styles.skipButton} onPress={handleSkip}>
-                <Text style={styles.skipText}>Skip</Text>
-            </TouchableOpacity>
+        <BackgroundGradient>
+            <SafeAreaView style={styles.container}>
+                <View style={styles.content}>
+                    {/* Header Group */}
+                    <Animated.View entering={FadeInDown.delay(200).duration(800)} style={styles.header}>
+                        <Text style={styles.headerSubtitle}>CONNECT INSTANTLY</Text>
+                    </Animated.View>
 
-            <FlatList
-                ref={flatListRef}
-                data={slides}
-                renderItem={renderSlide}
-                horizontal
-                pagingEnabled
-                showsHorizontalScrollIndicator={false}
-                onMomentumScrollEnd={(event) => {
-                    const index = Math.round(event.nativeEvent.contentOffset.x / width);
-                    setCurrentIndex(index);
-                }}
-            />
+                    {/* Content Group */}
+                    <View style={styles.centerContent}>
+                        <AnimatedPlanet />
 
-            <View style={styles.footer}>
-                <View style={styles.pagination}>
-                    {slides.map((_, index) => (
-                        <View
-                            key={index}
-                            style={[styles.dot, index === currentIndex && styles.dotActive]}
-                        />
-                    ))}
+                        <Animated.View entering={FadeInUp.delay(500).duration(1000)} style={styles.titleContainer}>
+                            <Text style={styles.title}>
+                                Share <Text style={{ color: '#22d3ee' }}>Moment</Text> Around You!
+                            </Text>
+                        </Animated.View>
+
+
+                    </View>
+
+                    {/* Footer Group */}
+                    <View style={styles.footer}>
+
+
+                        <TouchableOpacity
+                            onPress={() => navigation.navigate('Login')}
+                            activeOpacity={0.8}
+                        >
+                            <LinearGradient
+                                colors={['#22d3ee', '#3b82f6']}
+                                start={{ x: 0, y: 0 }}
+                                end={{ x: 1, y: 0 }}
+                                style={styles.nextButton}
+                            >
+                                <ArrowRight size={28} color="#fff" strokeWidth={2.5} />
+                            </LinearGradient>
+                        </TouchableOpacity>
+                    </View>
                 </View>
-
-                <TouchableOpacity style={styles.button} onPress={handleNext}>
-                    <Text style={styles.buttonText}>
-                        {currentIndex === slides.length - 1 ? 'Continue' : 'Next'}
-                    </Text>
-                </TouchableOpacity>
-            </View>
-        </View>
+            </SafeAreaView>
+        </BackgroundGradient>
     );
 };
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.white,
     },
-    skipButton: {
-        position: 'absolute',
-        top: 50,
-        right: Spacing.md,
-        zIndex: 1,
-        padding: Spacing.sm,
-    },
-    skipText: {
-        fontSize: Typography.fontSize.md,
-        fontWeight: Typography.fontWeight.semibold,
-        color: Colors.primary,
-    },
-    slide: {
-        width,
+    content: {
         flex: 1,
-        justifyContent: 'center',
+        paddingHorizontal: 32,
+        paddingVertical: 48,
+        justifyContent: 'space-between',
+    },
+    header: {
         alignItems: 'center',
-        paddingHorizontal: Spacing.padding.screen * 2,
     },
-    slideTitle: {
-        fontSize: Typography.fontSize.xxl,
-        fontWeight: Typography.fontWeight.bold,
-        color: Colors.textPrimary,
-        textAlign: 'center',
-        marginTop: Spacing.xl,
-        marginBottom: Spacing.md,
+    headerSubtitle: {
+        color: '#fff',
+        fontSize: 14,
+        fontWeight: '600',
+        letterSpacing: 2,
+        opacity: 0.8,
     },
-    slideDescription: {
-        fontSize: Typography.fontSize.md,
-        color: Colors.textSecondary,
-        textAlign: 'center',
-        lineHeight: Typography.lineHeight.relaxed * Typography.fontSize.md,
+    centerContent: {
+        alignItems: 'center',
+    },
+    titleContainer: {
+        marginTop: 32,
+        width: '100%',
+    },
+    title: {
+        color: '#fff',
+        fontSize: 48,
+        fontWeight: 'bold',
+        lineHeight: 56,
+        textAlign: 'left',
+    },
+    socialProof: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: 32,
+        backgroundColor: 'rgba(255,255,255,0.1)',
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        borderRadius: 24,
+        alignSelf: 'flex-start',
+    },
+    avatars: {
+        flexDirection: 'row',
+    },
+    avatar: {
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        borderWidth: 2,
+        borderColor: '#0f172a',
+        backgroundColor: '#475569',
+    },
+    socialText: {
+        color: '#fff',
+        marginLeft: 8,
+        fontWeight: '500',
     },
     footer: {
-        paddingHorizontal: Spacing.padding.screen,
-        paddingBottom: Spacing.xl,
-    },
-    pagination: {
         flexDirection: 'row',
         justifyContent: 'center',
-        marginBottom: Spacing.lg,
-    },
-    dot: {
-        width: 8,
-        height: 8,
-        borderRadius: 4,
-        backgroundColor: Colors.lightGray,
-        marginHorizontal: 4,
-    },
-    dotActive: {
-        backgroundColor: Colors.gold,
-        width: 24,
-    },
-    button: {
-        backgroundColor: Colors.primary,
-        paddingVertical: Spacing.md,
-        borderRadius: Spacing.borderRadius.small,
         alignItems: 'center',
     },
-    buttonText: {
-        color: Colors.white,
-        fontSize: Typography.fontSize.md,
-        fontWeight: Typography.fontWeight.semibold,
+    skipText: {
+        color: '#fff',
+        opacity: 0.6,
+        fontSize: 18,
     },
+    nextButton: {
+        width: 64,
+        height: 64,
+        borderRadius: 32,
+        alignItems: 'center',
+        justifyContent: 'center',
+        shadowColor: '#22d3ee',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.5,
+        shadowRadius: 10,
+        elevation: 10,
+    }
 });
 
 export default OnboardingScreen;

@@ -5,20 +5,25 @@ export type RootStackParamList = {
 };
 
 export type AuthStackParamList = {
+    Onboarding: undefined;
     Login: undefined;
     SignUp: undefined;
     ForgotPassword: undefined;
     ResetPassword: { token: string };
+    VerifyEmail: { token: string; status: string };
 };
 
 export type MainTabParamList = {
-    Discover: undefined;
-    Sermons: undefined;
-    Events: undefined;
-    Music: undefined;
-    Prayer: undefined;
+    Home: undefined;
+    Calendar: undefined;
     Community: undefined;
+    Notification: undefined;
     Profile: undefined;
+};
+
+export type ProfileStackParamList = {
+    ProfileMain: undefined;
+    EditProfile: undefined;
 };
 
 export type ChatStackParamList = {

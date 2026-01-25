@@ -7,8 +7,8 @@ const getBaseUrl = () => {
     if (process.env.EXPO_PUBLIC_API_BASE_URL) return process.env.EXPO_PUBLIC_API_BASE_URL;
     // Android Emulator uses 10.0.2.2 to access localhost of the host machine
     if (Platform.OS === 'android') return 'http://10.0.2.2:5001/api';
-    // Use your machine's IP address (192.168.1.3) so the physical phone can connect
-    return 'http://192.168.1.3:5001/api';
+    // Use your machine's current IP address (192.168.1.7) so the physical phone can connect
+    return 'http://192.168.1.7:5001/api';
 };
 
 // Create Axios instance
@@ -68,6 +68,8 @@ export const FaithConnectAPI = {
         apiClient.post('/auth/forgot-password', { email }),
     resetPassword: (data: { token: string; newPassword: string }) =>
         apiClient.post('/auth/reset-password', data),
+    requestVerification: (email: string) =>
+        apiClient.post('/auth/request-verification', { email }),
 
     // Username Setup
     setupUsername: (data: { firebaseUID: string; username: string; email?: string; displayName?: string }) =>
@@ -78,6 +80,10 @@ export const FaithConnectAPI = {
     postPrayer: (data: { content: string; authorUID: string }) =>
         apiClient.post('/prayers', data),
     prayFor: (id: string) => apiClient.post(`/prayers/${id}/pray`),
+
+    // User Profile
+    getUserProfile: (firebaseUID: string) =>
+        apiClient.get(`/users/${firebaseUID}`),
 
     // Messaging
     getConversation: (firebaseUID: string, otherUID: string) =>

@@ -14,7 +14,7 @@ import { onUsernameRequired, FaithConnectAPI } from '../services/api/faithConnec
 const Stack = createNativeStackNavigator();
 
 export default function RootNavigator() {
-    const { user, setUser, hasUsername, setHasUsername, isLoading, setIsLoading } = useAuthStore();
+    const { user, setUser, hasUsername, setHasUsername, isNewUser, isLoading, setIsLoading } = useAuthStore();
     const [initializing, setInitializing] = useState(true);
 
     useEffect(() => {
@@ -61,8 +61,8 @@ export default function RootNavigator() {
             {!user ? (
                 // No User -> Auth Flow
                 <Stack.Screen name="Auth" component={AuthNavigator} />
-            ) : !hasUsername ? (
-                // User exists but Needs Username -> Force Setup
+            ) : (!hasUsername && isNewUser) ? (
+                // User exists but Needs Username (ONLY FOR SIGNUPS) -> Force Setup
                 <Stack.Screen name="UsernameSetup" component={UsernameSetupScreen} />
             ) : (
                 // User + Username -> Main App

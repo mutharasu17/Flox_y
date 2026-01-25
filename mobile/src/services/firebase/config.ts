@@ -1,7 +1,8 @@
 import { FirebaseApp, initializeApp, getApps, getApp } from 'firebase/app';
-import { Auth, getAuth } from 'firebase/auth';
+import { Auth, getAuth, initializeAuth, getReactNativePersistence } from 'firebase/auth';
 import { Firestore, getFirestore, initializeFirestore } from 'firebase/firestore';
 import { FirebaseStorage, getStorage } from 'firebase/storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Replace with your actual Firebase config
 const firebaseConfig = {
@@ -20,14 +21,15 @@ let auth: Auth;
 
 if (getApps().length === 0) {
     app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
+    auth = initializeAuth(app, {
+        persistence: getReactNativePersistence(AsyncStorage)
+    });
 } else {
     app = getApp();
     auth = getAuth(app);
 }
 
 // Fixed connectivity issue for Firestore in React Native
-// Also prevents crash on Fast Refresh
 const getDb = (app: FirebaseApp) => {
     try {
         return initializeFirestore(app, {

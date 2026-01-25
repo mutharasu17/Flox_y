@@ -14,21 +14,22 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import FloatingTabBar from '../components/FloatingTabBar';
+import { BackgroundGradient } from '../components/common/BackgroundGradient';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 
 const { width } = Dimensions.get('window');
 const COLUMN_count = 2;
-const CARD_GAP = 12;
-const CARD_WIDTH = (width - 32 - CARD_GAP) / COLUMN_count; // 32 is horizontal padding
+const CARD_GAP = 16;
+const CARD_WIDTH = (width - 48 - CARD_GAP) / COLUMN_count;
 
-// Mock Data
-const CATEGORIES = ['All', 'Worship', 'Study', 'Events'];
+const CATEGORIES = ['All', 'Worship', 'Study', 'Events', 'Faith'];
 
 interface DiscoverItem {
     id: string;
     title: string;
     image: string;
-    height: number; // For masonry-like feel if we wanted, but currently uniform
+    height: number;
+    category: string;
 }
 
 const DATA: DiscoverItem[] = [
@@ -36,112 +37,126 @@ const DATA: DiscoverItem[] = [
         id: '1',
         title: 'Community\nService',
         image: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80',
-        height: 250,
+        height: 240,
+        category: 'Events'
     },
     {
         id: '2',
         title: 'Youth Fellowship',
         image: 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?auto=format&fit=crop&w=800&q=80',
-        height: 250,
+        height: 240,
+        category: 'Worship'
     },
     {
         id: '3',
         title: 'Faith Conference',
-        image: 'https://images.unsplash.com/photo-1475721027767-pka?auto=format&fit=crop&w=800&q=80', // Fixed placeholder URL concept
-        height: 250,
+        image: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80',
+        height: 240,
+        category: 'Faith'
     },
     {
         id: '4',
         title: 'Bible Study',
         image: 'https://images.unsplash.com/photo-1491841550275-ad7854e35ca6?auto=format&fit=crop&w=800&q=80',
-        height: 250,
+        height: 240,
+        category: 'Study'
     },
     {
         id: '5',
         title: 'Worship Night',
         image: 'https://images.unsplash.com/photo-1510936111840-65e151ad71bb?auto=format&fit=crop&w=800&q=80',
-        height: 250,
+        height: 240,
+        category: 'Worship'
     },
     {
         id: '6',
         title: 'Charity Run',
         image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80',
-        height: 250,
+        height: 240,
+        category: 'Events'
     },
 ];
 
 export default function DiscoverScreen() {
-    const [selectedCategory, setSelectedCategory] = useState('Events');
+    const [selectedCategory, setSelectedCategory] = useState('All');
     const [searchText, setSearchText] = useState('');
 
     const renderHeader = () => (
         <View style={styles.headerContainer}>
-            {/* Title */}
-            <Text style={styles.headerTitle}>Discover</Text>
+            <Animated.View entering={FadeInDown.duration(800)}>
+                <Text style={styles.headerTitle}>Discover</Text>
+            </Animated.View>
 
             {/* Search Bar */}
-            <View style={styles.searchContainer}>
-                <Ionicons name="search" size={20} color="#8E8E93" style={styles.searchIcon} />
+            <Animated.View entering={FadeInDown.delay(200).duration(800)} style={styles.searchContainer}>
+                <Ionicons name="search" size={20} color="#94a3b8" style={styles.searchIcon} />
                 <TextInput
                     style={styles.searchInput}
-                    placeholder="Search people, groups..."
-                    placeholderTextColor="#8E8E93"
+                    placeholder="Search moments, groups..."
+                    placeholderTextColor="#64748b"
                     value={searchText}
                     onChangeText={setSearchText}
                 />
-            </View>
+            </Animated.View>
 
             {/* Filter Chips */}
-            <View style={styles.filterRow}>
-                {CATEGORIES.map((cat) => {
-                    const isSelected = cat === selectedCategory;
-                    return (
-                        <TouchableOpacity
-                            key={cat}
-                            style={[
-                                styles.chip,
-                                isSelected ? styles.chipActive : styles.chipInactive,
-                            ]}
-                            onPress={() => setSelectedCategory(cat)}
-                        >
-                            <Text
+            <Animated.View entering={FadeInDown.delay(400).duration(800)}>
+                <FlatList
+                    data={CATEGORIES}
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    renderItem={({ item: cat }) => {
+                        const isSelected = cat === selectedCategory;
+                        return (
+                            <TouchableOpacity
                                 style={[
-                                    styles.chipText,
-                                    isSelected ? styles.chipTextActive : styles.chipTextInactive,
+                                    styles.chip,
+                                    isSelected ? styles.chipActive : styles.chipInactive,
                                 ]}
+                                onPress={() => setSelectedCategory(cat)}
                             >
-                                {cat}
-                            </Text>
-                        </TouchableOpacity>
-                    );
-                })}
-            </View>
+                                <Text
+                                    style={[
+                                        styles.chipText,
+                                        isSelected ? styles.chipTextActive : styles.chipTextInactive,
+                                    ]}
+                                >
+                                    {cat}
+                                </Text>
+                            </TouchableOpacity>
+                        );
+                    }}
+                    style={styles.filterRow}
+                />
+            </Animated.View>
         </View>
     );
 
-    const renderItem = ({ item }: { item: DiscoverItem }) => (
-        <TouchableOpacity style={[styles.card, { height: item.height }]}>
-            <Image
-                source={{ uri: item.image }}
-                style={StyleSheet.absoluteFillObject}
-                contentFit="cover"
-                transition={200}
-            />
-            {/* Gradient Overlay */}
-            <LinearGradient
-                colors={['transparent', 'rgba(0,0,0,0.8)']}
-                style={styles.gradient}
-                start={{ x: 0.5, y: 0.5 }}
-                end={{ x: 0.5, y: 1 }}
-            />
-            {/* Title Text */}
-            <Text style={styles.cardTitle}>{item.title}</Text>
-        </TouchableOpacity>
+    const renderItem = ({ item, index }: { item: DiscoverItem; index: number }) => (
+        <Animated.View entering={FadeInUp.delay(index * 100 + 500).duration(800)} style={styles.cardContainer}>
+            <TouchableOpacity style={[styles.card, { height: item.height }]}>
+                <Image
+                    source={{ uri: item.image }}
+                    style={StyleSheet.absoluteFillObject}
+                    contentFit="cover"
+                    transition={500}
+                />
+                <LinearGradient
+                    colors={['transparent', 'rgba(15, 23, 42, 0.9)']}
+                    style={styles.gradient}
+                    start={{ x: 0.5, y: 0.4 }}
+                    end={{ x: 0.5, y: 1 }}
+                />
+                <View style={styles.cardContent}>
+                    <Text style={styles.cardCategory}>{item.category.toUpperCase()}</Text>
+                    <Text style={styles.cardTitle}>{item.title}</Text>
+                </View>
+            </TouchableOpacity>
+        </Animated.View>
     );
 
     return (
-        <View style={styles.screen}>
-            <StatusBar barStyle="dark-content" />
+        <BackgroundGradient>
             <SafeAreaView style={styles.safeArea}>
                 <FlatList
                     data={DATA}
@@ -154,115 +169,115 @@ export default function DiscoverScreen() {
                     showsVerticalScrollIndicator={false}
                 />
             </SafeAreaView>
-
-            {/* Floating Bottom Tab Bar */}
-            <FloatingTabBar />
-        </View>
+        </BackgroundGradient>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: {
-        flex: 1,
-        backgroundColor: '#FAFAFA', // Light gray background
-    },
     safeArea: {
         flex: 1,
     },
     listContent: {
-        paddingHorizontal: 16,
-        paddingBottom: 110, // Space for floating tab bar
+        paddingHorizontal: 24,
+        paddingBottom: 120,
     },
     columnWrapper: {
         justifyContent: 'space-between',
-        marginBottom: 16,
     },
-    // Header Styles
     headerContainer: {
-        marginBottom: 20,
-        marginTop: Platform.OS === 'android' ? 40 : 10,
+        marginBottom: 32,
+        marginTop: Platform.OS === 'android' ? 24 : 12,
     },
     headerTitle: {
         fontSize: 36,
-        fontWeight: '800',
-        color: '#000',
-        marginBottom: 20,
-        letterSpacing: -0.5,
+        fontWeight: 'bold',
+        color: '#fff',
+        marginBottom: 24,
+        letterSpacing: -1,
     },
     searchContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F0F0F0',
-        height: 50,
-        borderRadius: 25,
-        paddingHorizontal: 16,
-        marginBottom: 20,
+        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        height: 56,
+        borderRadius: 16,
+        paddingHorizontal: 20,
+        marginBottom: 24,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.05)',
     },
     searchIcon: {
-        marginRight: 10,
+        marginRight: 12,
     },
     searchInput: {
         flex: 1,
         fontSize: 16,
-        color: '#000',
-        height: '100%',
+        color: '#fff',
     },
-    // Filters
     filterRow: {
         flexDirection: 'row',
     },
     chip: {
         paddingVertical: 10,
-        paddingHorizontal: 22,
-        borderRadius: 30,
-        marginRight: 10,
+        paddingHorizontal: 24,
+        borderRadius: 14,
+        marginRight: 12,
+        borderWidth: 1,
     },
     chipActive: {
-        backgroundColor: '#000',
+        backgroundColor: '#22d3ee',
+        borderColor: '#22d3ee',
     },
     chipInactive: {
-        backgroundColor: '#F0F0F0',
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        borderColor: 'rgba(255, 255, 255, 0.1)',
     },
     chipText: {
         fontSize: 14,
-        fontWeight: '600',
+        fontWeight: '700',
     },
     chipTextActive: {
-        color: '#FFF',
+        color: '#0f172a',
     },
     chipTextInactive: {
-        color: '#000',
+        color: '#94a3b8',
     },
-    // Cards
+    cardContainer: {
+        marginBottom: 16,
+    },
     card: {
         width: CARD_WIDTH,
-        borderRadius: 20,
+        borderRadius: 24,
         overflow: 'hidden',
-        backgroundColor: '#E0E0E0', // Placeholder color
         position: 'relative',
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.1,
-        shadowRadius: 8,
-        elevation: 3,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.1)',
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
     },
     gradient: {
         position: 'absolute',
         left: 0,
         right: 0,
         bottom: 0,
-        height: '50%',
+        height: '70%',
     },
-    cardTitle: {
+    cardContent: {
         position: 'absolute',
         bottom: 16,
         left: 16,
+        right: 16,
+    },
+    cardCategory: {
+        color: '#22d3ee',
+        fontSize: 10,
+        fontWeight: 'bold',
+        letterSpacing: 1,
+        marginBottom: 4,
+    },
+    cardTitle: {
         color: '#FFF',
         fontSize: 18,
         fontWeight: 'bold',
-        lineHeight: 24,
-        textShadowColor: 'rgba(0, 0, 0, 0.3)',
-        textShadowOffset: { width: 0, height: 1 },
-        textShadowRadius: 3,
+        lineHeight: 22,
     },
 });
