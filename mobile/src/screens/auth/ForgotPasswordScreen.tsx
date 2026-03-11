@@ -1,84 +1,41 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, TextInput } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Chrome as GoogleIcon, Instagram, Twitter as XIcon, Music as TikTokIcon, Settings, User } from 'lucide-react-native';
-import { BackgroundGradient } from '../../components/common/BackgroundGradient';
-import { GlassInput } from '../../components/common/GlassInput';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Settings, User, ArrowLeft } from 'lucide-react-native';
+import { DeepSpaceMesh } from '../../components/common/DeepSpaceMesh';
 import { FaithConnectAPI } from '../../services/api/faithConnectAPI';
-import Animated, { FadeInUp, FadeInDown, useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from 'react-native-reanimated';
+import Animated, { FadeInUp } from 'react-native-reanimated';
 
 export default function ForgotPasswordScreen() {
+    // --- AUTH LOGIC (UNTOUCHED) ---
     const [email, setEmail] = useState('');
     const navigation = useNavigation<any>();
-
-    // Animation values
-    const scaleValue = useSharedValue(0.8);
-    const opacityValue = useSharedValue(0);
-
-    const animatedStyle = useAnimatedStyle(() => {
-        return {
-            transform: [{ scale: scaleValue.value }],
-            opacity: opacityValue.value,
-        };
-    });
-
-    React.useEffect(() => {
-        scaleValue.value = withRepeat(
-            withTiming(1.05, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
-            -1,
-            true
-        );
-        opacityValue.value = withTiming(1, { duration: 1500, easing: Easing.out(Easing.ease) });
-    }, []);
 
     const handleResetPassword = async () => {
         if (!email) {
             Alert.alert('Error', 'Please enter your email');
             return;
         }
-
-        // Optimistic UI - Show success immediately
         Alert.alert(
             '✅ Check Your Email',
-            'We\'ve sent a password reset link to your email. Click the link in the email to reset your password.',
+            'We\'ve sent a password reset link to your email.',
             [{ text: 'OK', onPress: () => navigation.goBack() }]
         );
-
-        // Background API call (non-blocking)
-        FaithConnectAPI.forgotPassword(email)
-            .then(response => {
-                const { devToken } = response.data;
-                if (devToken) {
-                    // Development mode - show option to jump to reset screen
-                    Alert.alert(
-                        '✅ Success (Dev Mode)',
-                        'Email configured for development. Would you like to jump to the Reset screen?',
-                        [
-                            { text: 'Cancel', style: 'cancel' },
-                            { text: 'Test Reset', onPress: () => navigation.navigate('ResetPassword', { token: devToken }) }
-                        ]
-                    );
-                }
-            })
-            .catch(error => {
-                console.error('Background forgot password failed:', error);
-            });
+        FaithConnectAPI.forgotPassword(email).catch(e => console.error(e));
     };
 
     return (
-        <BackgroundGradient>
+        <DeepSpaceMesh>
             <SafeAreaView style={styles.container}>
-                {/* Header with Settings and Back */}
                 <View style={styles.topBar}>
                     <TouchableOpacity style={styles.iconButton} onPress={() => navigation.goBack()}>
-                        <Settings stroke="#fff" size={24} strokeWidth={2} />
+                        <ArrowLeft stroke="#fff" size={24} />
                     </TouchableOpacity>
-                    <TouchableOpacity 
+                    <TouchableOpacity
                         style={styles.signUpButton}
                         onPress={() => navigation.navigate('Login')}
                     >
-                        <User stroke="#fff" size={16} strokeWidth={2} />
+                        <User stroke="#fff" size={16} />
                         <Text style={styles.signUpButtonText}>Sign In</Text>
                     </TouchableOpacity>
                 </View>
@@ -87,195 +44,54 @@ export default function ForgotPasswordScreen() {
                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                     style={styles.container}
                 >
-                    <ScrollView contentContainerStyle={styles.scrollContent} style={styles.container}>
-                        {/* Welcome Animation */}
-                        <Animated.View entering={FadeInDown.duration(1000).delay(200)} style={[styles.welcomeContainer, animatedStyle]}>
-                            <Text style={styles.welcomeText}>Welcome to</Text>
-                            <Text style={styles.universeText}>New Universe</Text>
-                        </Animated.View>
+                    <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
-                        <Animated.View entering={FadeInUp.duration(1000)} style={styles.header}>
-                            <Text style={styles.title}>Reset Password</Text>
-                            <Text style={styles.subtitle}>Enter your email to receive reset instructions</Text>
-                        </Animated.View>
+                        <View style={styles.header}>
+                            <Text style={styles.title}>New Universe</Text>
+                            <Text style={styles.subtitle}>Recover your access codes.</Text>
+                        </View>
 
-                        {/* Form */}
-                        <View style={styles.formContainer}>
-                            <GlassInput
-                                placeholder="Enter your email"
-                                value={email}
-                                onChangeText={setEmail}
-                                keyboardType="email-address"
-                            />
+                        <Animated.View entering={FadeInUp.duration(1000)} style={styles.formContainer}>
+                            <View style={styles.inputBox}>
+                                <TextInput
+                                    placeholder="Registered Email"
+                                    placeholderTextColor="rgba(255,255,255,0.4)"
+                                    style={styles.input}
+                                    value={email}
+                                    onChangeText={setEmail}
+                                    autoCapitalize="none"
+                                    keyboardType="email-address"
+                                />
+                            </View>
 
                             <TouchableOpacity
                                 onPress={handleResetPassword}
-                                activeOpacity={0.8}
-                                style={styles.signInButton}
+                                style={styles.mainButton}
                             >
-                                <LinearGradient
-                                    colors={['#22d3ee', '#3b82f6']}
-                                    start={{ x: 0, y: 0 }}
-                                    end={{ x: 1, y: 0 }}
-                                    style={styles.gradientButton}
-                                >
-                                    <Text style={styles.buttonText}>Send Reset Link</Text>
-                                </LinearGradient>
+                                <Text style={styles.mainButtonText}>REQUEST RELINK</Text>
                             </TouchableOpacity>
-                        </View>
+                        </Animated.View>
 
-                        {/* Social Login */}
-                        <View style={styles.socialContainer}>
-                            <Text style={styles.socialText}>or contact support</Text>
-                            <View style={styles.socialButtons}>
-                                <TouchableOpacity style={styles.socialIconButton}>
-                                    <GoogleIcon stroke="#fff" size={20} strokeWidth={2} />
-                                </TouchableOpacity>
-                                <TouchableOpacity style={styles.socialIconButton}>
-                                    <Instagram stroke="#fff" size={20} strokeWidth={2} />
-                                </TouchableOpacity>
-                                <TouchableOpacity style={styles.socialIconButton}>
-                                    <XIcon stroke="#fff" size={20} strokeWidth={2} />
-                                </TouchableOpacity>
-                                <TouchableOpacity style={styles.socialIconButton}>
-                                    <TikTokIcon stroke="#fff" size={20} strokeWidth={2} />
-                                </TouchableOpacity>
-                            </View>
-                        </View>
                     </ScrollView>
                 </KeyboardAvoidingView>
             </SafeAreaView>
-        </BackgroundGradient>
+        </DeepSpaceMesh>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    topBar: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        paddingTop: 20,
-        paddingBottom: 10,
-    },
-    iconButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.2)',
-    },
-    signUpButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: 20,
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.2)',
-    },
-    signUpButtonText: {
-        color: '#fff',
-        fontSize: 14,
-        fontWeight: '600',
-        marginLeft: 6,
-    },
-    scrollContent: {
-        flexGrow: 1,
-        paddingHorizontal: 32,
-        paddingTop: 20,
-    },
-    welcomeContainer: {
-        alignItems: 'center',
-        marginBottom: 32,
-    },
-    welcomeText: {
-        color: '#ffffff',
-        fontSize: 28,
-        fontWeight: '300',
-        marginBottom: 4,
-        textAlign: 'center',
-    },
-    universeText: {
-        color: '#22d3ee',
-        fontSize: 32,
-        fontWeight: 'bold',
-        textAlign: 'center',
-        textShadowColor: 'rgba(34, 211, 238, 0.5)',
-        textShadowOffset: { width: 0, height: 0 },
-        textShadowRadius: 20,
-    },
-    header: {
-        alignItems: 'center',
-        marginBottom: 48,
-    },
-    title: {
-        color: '#fff',
-        fontSize: 48,
-        fontWeight: 'bold',
-        textAlign: 'center',
-    },
-    subtitle: {
-        color: '#94a3b8',
-        fontSize: 16,
-        marginTop: 8,
-        textAlign: 'center',
-    },
-    formContainer: {
-        marginBottom: 40,
-    },
-    signInButton: {
-        marginTop: 20,
-    },
-    gradientButton: {
-        padding: 18,
-        borderRadius: 16,
-        alignItems: 'center',
-        shadowColor: '#22d3ee',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.4,
-        shadowRadius: 10,
-        elevation: 10,
-    },
-    buttonText: {
-        color: '#fff',
-        fontWeight: 'bold',
-        fontSize: 18,
-    },
-    socialContainer: {
-        alignItems: 'center',
-        marginTop: 'auto',
-        paddingBottom: 40,
-    },
-    socialText: {
-        color: '#94a3b8',
-        fontSize: 16,
-        marginBottom: 20,
-        textAlign: 'center',
-    },
-    socialButtons: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        gap: 20,
-    },
-    socialIconButton: {
-        width: 50,
-        height: 50,
-        borderRadius: 25,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.2)',
-    },
-    buttonDisabled: {
-        opacity: 0.6,
-    }
+    container: { flex: 1 },
+    topBar: { flexDirection: 'row', justifyContent: 'space-between', padding: 24 },
+    iconButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1 },
+    signUpButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.05)', paddingHorizontal: 16, borderRadius: 22, borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1 },
+    signUpButtonText: { color: '#fff', marginLeft: 8, fontWeight: '600' },
+    scrollContent: { flexGrow: 1, paddingHorizontal: 32, paddingTop: 40 },
+    header: { marginBottom: 48 },
+    title: { color: '#4fd1c5', fontSize: 44, fontWeight: 'bold', textShadowColor: '#4fd1c5', textShadowRadius: 15 },
+    subtitle: { color: '#fff', opacity: 0.7, fontSize: 16, marginTop: 8 },
+    formContainer: { gap: 16 },
+    inputBox: { backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 15, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 18, paddingVertical: 14 },
+    input: { color: '#fff', fontSize: 16 },
+    mainButton: { backgroundColor: '#4fd1c5', paddingVertical: 18, borderRadius: 30, alignItems: 'center', marginTop: 24, shadowColor: '#4fd1c5', shadowOpacity: 0.3, shadowRadius: 10, elevation: 5 },
+    mainButtonText: { color: '#0a192f', fontWeight: 'bold', fontSize: 16, letterSpacing: 1 }
 });

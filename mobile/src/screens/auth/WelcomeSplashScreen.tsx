@@ -24,7 +24,7 @@ const WelcomeSplashScreen: React.FC<Props> = ({ navigation }) => {
 
     return (
         <LinearGradient
-            colors={[Colors.primary, Colors.primaryLight]}
+            colors={['#0a192f', '#112240']}
             style={styles.container}
         >
             <View style={styles.content}>

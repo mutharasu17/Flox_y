@@ -77,6 +77,8 @@ const DATA: DiscoverItem[] = [
     },
 ];
 
+import { TabScreenWrapper } from '../components/common/TabScreenWrapper';
+
 export default function DiscoverScreen() {
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [searchText, setSearchText] = useState('');
@@ -157,18 +159,20 @@ export default function DiscoverScreen() {
 
     return (
         <BackgroundGradient>
-            <SafeAreaView style={styles.safeArea}>
-                <FlatList
-                    data={DATA}
-                    renderItem={renderItem}
-                    keyExtractor={(item) => item.id}
-                    numColumns={COLUMN_count}
-                    ListHeaderComponent={renderHeader}
-                    contentContainerStyle={styles.listContent}
-                    columnWrapperStyle={styles.columnWrapper}
-                    showsVerticalScrollIndicator={false}
-                />
-            </SafeAreaView>
+            <TabScreenWrapper>
+                <SafeAreaView style={styles.safeArea}>
+                    <FlatList
+                        data={DATA}
+                        renderItem={renderItem}
+                        keyExtractor={(item) => item.id}
+                        numColumns={COLUMN_count}
+                        ListHeaderComponent={renderHeader}
+                        contentContainerStyle={styles.listContent}
+                        columnWrapperStyle={styles.columnWrapper}
+                        showsVerticalScrollIndicator={false}
+                    />
+                </SafeAreaView>
+            </TabScreenWrapper>
         </BackgroundGradient>
     );
 }

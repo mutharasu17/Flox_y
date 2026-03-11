@@ -14,13 +14,17 @@ import NotificationScreen from '../screens/NotificationScreen';
 import { MainTabParamList } from './types';
 import { BlurView } from 'expo-blur';
 import FloatingTabBar from '../components/FloatingTabBar';
+import { useAuthStore } from '../stores/authStore';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function MainTabNavigator() {
+    const { isNewUser } = useAuthStore();
+
     return (
         <Tab.Navigator
             id="MainTabNavigator"
+            initialRouteName={isNewUser ? "Profile" : "Home"}
             tabBar={(props) => <FloatingTabBar {...props} />}
             screenOptions={({ route }) => ({
                 headerShown: false,

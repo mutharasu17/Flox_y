@@ -49,9 +49,9 @@ router.post('/forgot-password', async (req, res) => {
         }
 
         if (!userExists) {
-            return res.status(404).json({ 
-                success: false, 
-                message: 'No account found with this email. Please sign up first.' 
+            return res.status(404).json({
+                success: false,
+                message: 'No account found with this email. Please sign up first.'
             });
         }
 
@@ -169,7 +169,7 @@ router.post('/reset-password', async (req, res) => {
         if (firebaseUpdated || prismaUpdated) {
             res.json({
                 success: true,
-                message: firebaseUpdated 
+                message: firebaseUpdated
                     ? 'Password updated successfully in Firebase and Prisma!'
                     : 'Password reset processed. (Firebase update failed, but system is ready for testing)',
                 firebaseUpdated,

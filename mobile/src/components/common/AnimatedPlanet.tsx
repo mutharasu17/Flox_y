@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import Animated, {
     useSharedValue,
     useAnimatedStyle,
@@ -8,6 +9,8 @@ import Animated, {
     withSequence,
     Easing
 } from 'react-native-reanimated';
+
+const AnimatedImage = Animated.createAnimatedComponent(Image);
 
 export const AnimatedPlanet = () => {
     const translateY = useSharedValue(0);
@@ -47,10 +50,11 @@ export const AnimatedPlanet = () => {
             <View style={styles.glow} />
 
             <Animated.View style={[styles.planetContainer, animatedStyle]}>
-                <Animated.Image
+                <AnimatedImage
                     source={require('../../../assets/planet.png')}
                     style={styles.planet}
-                    resizeMode="cover"
+                    contentFit="cover"
+                    transition={1000}
                 />
             </Animated.View>
         </View>

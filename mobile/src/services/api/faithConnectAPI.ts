@@ -6,9 +6,9 @@ import { Platform } from 'react-native';
 const getBaseUrl = () => {
     if (process.env.EXPO_PUBLIC_API_BASE_URL) return process.env.EXPO_PUBLIC_API_BASE_URL;
     // Android Emulator uses 10.0.2.2 to access localhost of the host machine
-    if (Platform.OS === 'android') return 'http://10.0.2.2:5001/api';
-    // Use your machine's current IP address (192.168.1.7) so the physical phone can connect
-    return 'http://192.168.1.7:5001/api';
+    if (Platform.OS === 'android') return 'http://10.0.2.2:5002/api';
+    // Use your machine's current IP address so the physical phone can connect
+    return 'http://192.168.0.127:5002/api';
 };
 
 // Create Axios instance
@@ -72,6 +72,8 @@ export const FaithConnectAPI = {
         apiClient.post('/auth/request-verification', { email }),
 
     // Username Setup
+    checkUsernameAvailability: (username: string) =>
+        apiClient.get(`/users/check-availability/${username}`),
     setupUsername: (data: { firebaseUID: string; username: string; email?: string; displayName?: string }) =>
         apiClient.post('/users/setup-username', data),
 

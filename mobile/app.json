@@ -5,23 +5,24 @@
     "version": "1.0.0",
     "scheme": "faithconnect",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "icon": "./assets/blob.png",
+    "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/blob.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#0a192f"
     },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.yourcompany.faithconnect",
+      "userInterfaceStyle": "dark",
       "associatedDomains": []
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/blob.png",
+        "backgroundColor": "#0a192f"
       },
       "package": "com.yourcompany.faithconnect",
       "intentFilters": [
@@ -30,7 +31,10 @@
           "data": {
             "scheme": "faithconnect"
           },
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
@@ -38,7 +42,9 @@
       "favicon": "./assets/favicon.png"
     },
     "linking": {
-      "prefixes": ["faithconnect://"]
+      "prefixes": [
+        "faithconnect://"
+      ]
     }
   }
 }

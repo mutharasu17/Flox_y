@@ -20,6 +20,9 @@ interface Notification {
     read: boolean;
 }
 
+import { BackgroundGradient } from '../components/common/BackgroundGradient';
+import { TabScreenWrapper } from '../components/common/TabScreenWrapper';
+
 const NotificationScreen = ({ navigation }: any) => {
     const { user } = useApp();
     const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -30,7 +33,7 @@ const NotificationScreen = ({ navigation }: any) => {
     }, []);
 
     const loadNotifications = async () => {
-        // Mock notifications - replace with actual API call
+        // Mock notifications
         const mockNotifications: Notification[] = [
             {
                 id: '1',
@@ -51,7 +54,7 @@ const NotificationScreen = ({ navigation }: any) => {
             {
                 id: '3',
                 title: 'New Sermon Available',
-                message: 'Watch this week\'s sermon on Faith',
+                message: "Watch this week's sermon on Faith",
                 type: 'sermon',
                 timestamp: new Date(Date.now() - 1000 * 60 * 60),
                 read: true,
@@ -84,31 +87,21 @@ const NotificationScreen = ({ navigation }: any) => {
 
     const getNotificationIcon = (type: string) => {
         switch (type) {
-            case 'prayer':
-                return 'heart';
-            case 'community':
-                return 'people';
-            case 'sermon':
-                return 'book';
-            case 'event':
-                return 'calendar';
-            default:
-                return 'notifications';
+            case 'prayer': return 'heart';
+            case 'community': return 'people';
+            case 'sermon': return 'book';
+            case 'event': return 'calendar';
+            default: return 'notifications';
         }
     };
 
     const getNotificationColor = (type: string) => {
         switch (type) {
-            case 'prayer':
-                return '#ef4444';
-            case 'community':
-                return '#22d3ee';
-            case 'sermon':
-                return '#8b5cf6';
-            case 'event':
-                return '#f59e0b';
-            default:
-                return '#64748b';
+            case 'prayer': return '#ef4444';
+            case 'community': return '#22d3ee';
+            case 'sermon': return '#8b5cf6';
+            case 'event': return '#f59e0b';
+            default: return '#64748b';
         }
     };
 
@@ -147,33 +140,37 @@ const NotificationScreen = ({ navigation }: any) => {
     );
 
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={styles.header}>
-                <Text style={styles.headerTitle}>Notifications</Text>
-                <TouchableOpacity onPress={onRefresh}>
-                    <Ionicons name="refresh" size={24} color="#22d3ee" />
-                </TouchableOpacity>
-            </View>
+        <BackgroundGradient>
+            <TabScreenWrapper>
+                <SafeAreaView style={styles.container}>
+                    <View style={styles.header}>
+                        <Text style={styles.headerTitle}>Notifications</Text>
+                        <TouchableOpacity onPress={onRefresh}>
+                            <Ionicons name="refresh" size={24} color="#22d3ee" />
+                        </TouchableOpacity>
+                    </View>
 
-            <FlatList
-                data={notifications}
-                renderItem={renderNotification}
-                keyExtractor={(item) => item.id}
-                refreshControl={
-                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-                }
-                contentContainerStyle={styles.list}
-                showsVerticalScrollIndicator={false}
-            />
+                    <FlatList
+                        data={notifications}
+                        renderItem={renderNotification}
+                        keyExtractor={(item) => item.id}
+                        refreshControl={
+                            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#22d3ee" />
+                        }
+                        contentContainerStyle={styles.list}
+                        showsVerticalScrollIndicator={false}
+                    />
 
-            {notifications.length === 0 && (
-                <View style={styles.emptyState}>
-                    <Ionicons name="notifications-off" size={48} color="#64748b" />
-                    <Text style={styles.emptyText}>No notifications yet</Text>
-                    <Text style={styles.emptySubtext}>We'll notify you when something new happens</Text>
-                </View>
-            )}
-        </SafeAreaView>
+                    {notifications.length === 0 && (
+                        <View style={styles.emptyState}>
+                            <Ionicons name="notifications-off" size={48} color="#64748b" />
+                            <Text style={styles.emptyText}>No notifications yet</Text>
+                            <Text style={styles.emptySubtext}>We'll notify you when something new happens</Text>
+                        </View>
+                    )}
+                </SafeAreaView>
+            </TabScreenWrapper>
+        </BackgroundGradient>
     );
 };
 

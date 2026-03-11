@@ -44,23 +44,12 @@ app.use('/api/prayers', prayerRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/sermons', sermonRoutes);
 
-app.get('/', (req, res) => {
-    res.json({
-        message: 'Floxy API',
-        status: 'running',
-        endpoints: {
-            health: 'GET /health',
-            docs: 'Coming soon'
-        }
-    });
-});
-
 app.get('/health', (req, res) => {
     res.json({ status: 'healthy' });
 });
 
-app.listen(PORT, () => {
-    console.log(`✅ Server running on http://localhost:${PORT}`);
+app.listen(Number(PORT), '0.0.0.0', () => {
+    console.log(`✅ Server running on http://0.0.0.0:${PORT}`);
 }).on('error', (err: any) => {
     if (err.code === 'EADDRINUSE') {
         console.error(`❌ Port ${PORT} is already in use`);

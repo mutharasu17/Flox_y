@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Linking, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import * as ExpoLinking from 'expo-linking';
 
 const DeepLinkHandler: React.FC = () => {
     const navigation = useNavigation<any>();
@@ -8,26 +9,22 @@ const DeepLinkHandler: React.FC = () => {
     useEffect(() => {
         const handleDeepLink = (url: string) => {
             console.log('Deep link received:', url);
-            
+
             if (url.includes('reset-password') || url.includes('verify-email')) {
                 // Extract token from URL
                 let token, status, screenName;
-                
-                if (url.includes('reset-password')) {
-                    const urlObj = new URL(url.replace('faithconnect://', 'http://temp.com/'));
-                    token = urlObj.searchParams.get('token');
-                    screenName = 'ResetPassword';
-                } else if (url.includes('verify-email')) {
-                    const urlObj = new URL(url.replace('faithconnect://', 'http://temp.com/'));
-                    token = urlObj.searchParams.get('token');
-                    status = urlObj.searchParams.get('status');
-                    screenName = 'VerifyEmail';
-                }
-                
+
+                const parsed = ExpoLinking.parse(url);
+                const { token: parsedToken, status: parsedStatus } = parsed.queryParams || {};
+
+                token = parsedToken;
+                status = parsedStatus;
+                screenName = url.includes('reset-password') ? 'ResetPassword' : 'VerifyEmail';
+
                 if (token) {
                     // Navigate to the correct screen in Auth stack
                     console.log(`Navigating to ${screenName} with token:`, token);
-                    
+
                     if (screenName === 'ResetPassword') {
                         navigation.navigate('Auth', { screen: 'ResetPassword', params: { token } });
                     } else if (screenName === 'VerifyEmail') {

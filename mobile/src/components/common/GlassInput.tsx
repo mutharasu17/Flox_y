@@ -28,23 +28,28 @@ export const GlassInput: React.FC<GlassInputProps> = ({ label, ...props }) => {
 
 const styles = StyleSheet.create({
     container: {
-        marginBottom: 16,
+        marginBottom: 20,
     },
     inputWrapper: {
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        borderRadius: 16,
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        borderRadius: 20,
         paddingHorizontal: 20,
-        paddingVertical: 16,
-        borderWidth: 1,
+        paddingVertical: 18,
+        borderWidth: 1.5,
     },
     defaultBorder: {
-        borderColor: 'rgba(255, 255, 255, 0.05)',
+        borderColor: 'rgba(255, 255, 255, 0.15)',
     },
     focusedBorder: {
-        borderColor: '#22d3ee',
+        borderColor: '#4fd1c5',
+        shadowColor: '#4fd1c5',
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0.5,
+        shadowRadius: 10,
     },
     input: {
         color: '#ffffff',
         fontSize: 16,
+        fontWeight: '500',
     }
 });

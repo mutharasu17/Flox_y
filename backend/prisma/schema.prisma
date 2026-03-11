@@ -14,6 +14,7 @@ model User {
   username    String?  @unique
   displayName String?
   avatarUrl   String?
+  bio         String?
   isVerified  Boolean  @default(false)
   verifiedAt  DateTime?
   
@@ -34,6 +35,14 @@ model User {
   // Messaging
   messages        Message[]
   conversations   ConversationParticipant[]
+  
+  // User Relationships
+  userRelationships     UserRelationship[] @relation("UserRelationships")
+  targetUserRelationships UserRelationship[] @relation("TargetUserRelationships")
+  
+  // Community
+  createdCommunities   Community[] @relation("CommunityCreator")
+  communityMemberships CommunityMember[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -131,7 +140,53 @@ model Message {
   conversationId String
   sender         User         @relation(fields: [senderUID], references: [firebaseUID])
   conversation   Conversation @relation(fields: [conversationId], references: [id])
+  community      Community?   @relation(fields: [communityId], references: [id])
+  messageType    String       @default("TEXT") // TEXT, IMAGE, FILE, COMMUNITY, GLOBAL
+  isRead         Boolean      @default(false)
+  readAt         DateTime?
+  editedAt       DateTime?
+  deletedAt      DateTime?
+  expiresAt      DateTime?    // Auto-delete timestamp
+  isCommunity    Boolean      @default(false) // Community broadcast message
+  isGlobal       Boolean      @default(false) // Global broadcast to ALL users
+  communityId    String?      // Community channel ID
   createdAt      DateTime     @default(now())
+}
+
+model Community {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  avatarUrl   String?
+  createdBy   String
+  creator     User     @relation("CommunityCreator", fields: [createdBy], references: [firebaseUID])
+  members     CommunityMember[]
+  messages    Message[]
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model CommunityMember {
+  id         String   @id @default(uuid())
+  communityId String
+  userId      String
+  community   Community @relation(fields: [communityId], references: [id])
+  user       User      @relation(fields: [userId], references: [firebaseUID])
+  role       String   @default("MEMBER") // ADMIN, MODERATOR, MEMBER
+  joinedAt   DateTime @default(now())
+  @@unique([communityId, userId])
+}
+
+model UserRelationship {
+  id           String   @id @default(uuid())
+  userUID      String
+  targetUserUID String
+  user         User     @relation("UserRelationships", fields: [userUID], references: [firebaseUID])
+  targetUser   User     @relation("TargetUserRelationships", fields: [targetUserUID], references: [firebaseUID])
+  type         String   // FOLLOWING, BLOCKED
+  createdAt    DateTime @default(now())
+  @@unique([userUID, targetUserUID, type])
 }
 
 model PasswordResetRequest {

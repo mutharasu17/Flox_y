@@ -1,13 +1,14 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
-import { useAuthStore } from '../store/useAuthStore';
+import { useAuthStore } from '../stores/authStore';
 
 // Determine Host
 const getBaseUrl = () => {
     if (process.env.EXPO_PUBLIC_API_URL) return process.env.EXPO_PUBLIC_API_URL;
-    const localhost = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
-    return `http://${localhost}:5001/api`;
+    // Use the machine's local IP for physical devices:
+    const host = Platform.OS === 'android' ? '10.0.2.2' : '192.168.0.127';
+    return `http://${host}:5001/api`;
 };
 
 const api = axios.create({
@@ -52,11 +53,18 @@ api.interceptors.response.use(
 
                 return api(originalRequest);
             } catch (refreshError) {
-                useAuthStore.getState().logout();
+                useAuthStore.getState().signOut();
                 return Promise.reject(refreshError);
             }
         }
 
+        console.error('API Error:', {
+            url: originalRequest.url,
+            method: originalRequest.method,
+            status: error.response?.status,
+            data: error.response?.data,
+            message: error.message
+        });
         return Promise.reject(error);
     }
 );
@@ -69,6 +77,7 @@ export const apiService = {
     getUsers: () => api.get('/users'),
     getUserProfile: (uid: string) => api.get(`/users/${uid}`),
     setupUsername: (data: any) => api.post('/users/setup-username', data),
+    updateProfile: (data: any) => api.post('/users/update-profile', data),
 
     // Prayers
     getPrayers: () => api.get('/prayers/feed'),

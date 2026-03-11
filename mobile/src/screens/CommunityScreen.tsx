@@ -3,6 +3,9 @@ import { View, Text, StyleSheet, FlatList, ActivityIndicator } from 'react-nativ
 import { apiService } from '../services/apiService';
 import UserCard from '../components/UserCard';
 
+import { BackgroundGradient } from '../components/common/BackgroundGradient';
+import { TabScreenWrapper } from '../components/common/TabScreenWrapper';
+
 export default function CommunityScreen() {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -13,7 +16,7 @@ export default function CommunityScreen() {
 
     const fetchUsers = async () => {
         try {
-            const { data } = await apiService.getUsers(); // Generic user search/list
+            const { data } = await apiService.getUsers();
             setUsers(data);
         } catch (e) {
             console.log(e);
@@ -23,27 +26,35 @@ export default function CommunityScreen() {
     };
 
     return (
-        <View style={styles.container}>
-            <View style={styles.header}>
-                <Text style={styles.title}>Community</Text>
-            </View>
+        <BackgroundGradient>
+            <TabScreenWrapper>
+                <View style={styles.container}>
+                    <View style={styles.header}>
+                        <Text style={styles.title}>Community</Text>
+                    </View>
 
-            {loading ? (
-                <ActivityIndicator style={{ marginTop: 50 }} />
-            ) : (
-                <FlatList
-                    data={users}
-                    renderItem={({ item }) => <UserCard user={item} />}
-                    keyExtractor={(item: any) => item.firebaseUID}
-                    contentContainerStyle={{ padding: 20 }}
-                />
-            )}
-        </View>
+                    {loading ? (
+                        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                            <ActivityIndicator size="large" color="#22d3ee" />
+                        </View>
+                    ) : (
+                        <FlatList
+                            data={users}
+                            renderItem={({ item }) => <UserCard user={item} />}
+                            keyExtractor={(item: any) => item.firebaseUID}
+                            contentContainerStyle={{ padding: 20, paddingBottom: 100 }}
+                            showsVerticalScrollIndicator={false}
+                        />
+                    )}
+                </View>
+            </TabScreenWrapper>
+        </BackgroundGradient>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#FFF' },
-    header: { padding: 20, paddingTop: 60, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
-    title: { fontSize: 24, fontWeight: 'bold', color: '#0F172A' },
+    container: { flex: 1, backgroundColor: 'transparent' },
+    header: { padding: 20, paddingTop: 60, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
+    title: { fontSize: 28, fontWeight: 'bold', color: '#fff', letterSpacing: -0.5 },
 });
+

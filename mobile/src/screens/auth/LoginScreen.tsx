@@ -1,40 +1,19 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../../services/firebase/config';
-import { BackgroundGradient } from '../../components/common/BackgroundGradient';
-import { GlassInput } from '../../components/common/GlassInput';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Chrome as GoogleIcon, Instagram, Twitter as XIcon, Music as TikTokIcon, Settings, User } from 'lucide-react-native';
-import Animated, { FadeInUp, FadeInDown, useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from 'react-native-reanimated';
+import { VortexMesh } from '../../components/common/VortexMesh';
+import { Settings, User, Chrome as GoogleIcon, Apple, Instagram, Twitter as XIcon } from 'lucide-react-native';
+import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 import { useAuthStore } from '../../stores/authStore';
 
 export default function LoginScreen() {
+    // --- AUTH LOGIC (STRICTLY UNTOUCHED) ---
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const navigation = useNavigation<any>();
     const setIsNewUser = useAuthStore(state => state.setIsNewUser);
-
-    // Animation values
-    const scaleValue = useSharedValue(0.8);
-    const opacityValue = useSharedValue(0);
-
-    const animatedStyle = useAnimatedStyle(() => {
-        return {
-            transform: [{ scale: scaleValue.value }],
-            opacity: opacityValue.value,
-        };
-    });
-
-    React.useEffect(() => {
-        scaleValue.value = withRepeat(
-            withTiming(1.05, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
-            -1,
-            true
-        );
-        opacityValue.value = withTiming(1, { duration: 1500, easing: Easing.out(Easing.ease) });
-    }, []);
 
     const handleLogin = async () => {
         setIsNewUser(false);
@@ -44,94 +23,96 @@ export default function LoginScreen() {
             alert(error.message);
         }
     };
+    // --- END AUTH LOGIC ---
 
     return (
-        <BackgroundGradient>
+        <VortexMesh>
             <SafeAreaView style={styles.container}>
-                {/* Header with Settings and Sign Up */}
+                {/* Minimal Top Header */}
                 <View style={styles.topBar}>
-                    <TouchableOpacity style={styles.iconButton}>
-                        <Settings stroke="#fff" size={24} strokeWidth={2} />
+                    <TouchableOpacity style={styles.navCircle}>
+                        <Settings stroke="#4fd1c5" size={22} />
                     </TouchableOpacity>
-                    <TouchableOpacity 
-                        style={styles.signUpButton}
+                    <TouchableOpacity
+                        style={styles.regButton}
                         onPress={() => navigation.navigate('SignUp')}
                     >
-                        <User stroke="#fff" size={16} strokeWidth={2} />
-                        <Text style={styles.signUpButtonText}>Sign Up</Text>
+                        <User stroke="#4fd1c5" size={16} />
+                        <Text style={styles.regButtonText}>JOIN US</Text>
                     </TouchableOpacity>
                 </View>
 
                 <KeyboardAvoidingView
                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                    style={styles.container}
+                    style={styles.flexOne}
                 >
-                    <ScrollView contentContainerStyle={styles.scrollContent} style={styles.container}>
-                        {/* Welcome Animation */}
-                        <Animated.View entering={FadeInDown.duration(1000).delay(200)} style={[styles.welcomeContainer, animatedStyle]}>
-                            <Text style={styles.welcomeText}>Welcome to</Text>
-                            <Text style={styles.universeText}>New Universe</Text>
-                        </Animated.View>
+                    <ScrollView
+                        contentContainerStyle={styles.centerContent}
+                        showsVerticalScrollIndicator={false}
+                    >
+                        {/* THE FORM - Centered over the Vortex Core */}
+                        <Animated.View entering={FadeIn.duration(1200)} style={styles.formCard}>
+                            <View style={styles.textCenter}>
+                                <Text style={styles.brandTitle}>NEW UNIVERSE</Text>
+                                <Text style={styles.tagline}>Crossing the digital threshold.</Text>
+                            </View>
 
-                        <Animated.View entering={FadeInUp.duration(1000)} style={styles.header}>
-                            <Text style={styles.title}>Sign In</Text>
-                            <Text style={styles.subtitle}>Please enter required details.</Text>
-                        </Animated.View>
+                            <View style={styles.formBody}>
+                                <View style={styles.glassFrame}>
+                                    <TextInput
+                                        placeholder="Identity (Email)"
+                                        placeholderTextColor="rgba(255,255,255,0.4)"
+                                        style={styles.input}
+                                        value={email}
+                                        onChangeText={setEmail}
+                                        autoCapitalize="none"
+                                    />
+                                </View>
 
-                        {/* Form */}
-                        <View style={styles.formContainer}>
-                            <GlassInput
-                                placeholder="Email"
-                                value={email}
-                                onChangeText={setEmail}
-                                autoCapitalize="none"
-                                keyboardType="email-address"
-                            />
-                            <GlassInput
-                                placeholder="Password"
-                                value={password}
-                                onChangeText={setPassword}
-                                secureTextEntry
-                            />
+                                <View style={styles.glassFrame}>
+                                    <TextInput
+                                        placeholder="Access Key"
+                                        placeholderTextColor="rgba(255,255,255,0.4)"
+                                        style={styles.input}
+                                        value={password}
+                                        onChangeText={setPassword}
+                                        secureTextEntry
+                                    />
+                                </View>
 
-                            <TouchableOpacity style={styles.forgotPassword} onPress={() => navigation.navigate('ForgotPassword')}>
-                                <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
-                            </TouchableOpacity>
-
-                            <TouchableOpacity onPress={handleLogin} activeOpacity={0.8} style={styles.signInButton}>
-                                <LinearGradient
-                                    colors={['#22d3ee', '#3b82f6']}
-                                    start={{ x: 0, y: 0 }}
-                                    end={{ x: 1, y: 0 }}
-                                    style={styles.gradientButton}
+                                <TouchableOpacity
+                                    style={styles.recoveryLink}
+                                    onPress={() => navigation.navigate('ForgotPassword')}
                                 >
-                                    <Text style={styles.buttonText}>Sign In</Text>
-                                </LinearGradient>
-                            </TouchableOpacity>
-                        </View>
+                                    <Text style={styles.recoveryText}>Lost Access?</Text>
+                                </TouchableOpacity>
 
-                        {/* Social Login */}
-                        <View style={styles.socialContainer}>
-                            <Text style={styles.socialText}>or Sign In with</Text>
-                            <View style={styles.socialButtons}>
-                                <TouchableOpacity style={styles.socialIconButton}>
-                                    <GoogleIcon stroke="#fff" size={20} strokeWidth={2} />
-                                </TouchableOpacity>
-                                <TouchableOpacity style={styles.socialIconButton}>
-                                    <Instagram stroke="#fff" size={20} strokeWidth={2} />
-                                </TouchableOpacity>
-                                <TouchableOpacity style={styles.socialIconButton}>
-                                    <XIcon stroke="#fff" size={20} strokeWidth={2} />
-                                </TouchableOpacity>
-                                <TouchableOpacity style={styles.socialIconButton}>
-                                    <TikTokIcon stroke="#fff" size={20} strokeWidth={2} />
+                                <TouchableOpacity
+                                    onPress={handleLogin}
+                                    activeOpacity={0.8}
+                                    style={styles.launchButton}
+                                >
+                                    <Text style={styles.launchText}>INITIATE LOGIN</Text>
                                 </TouchableOpacity>
                             </View>
-                        </View>
+
+                            {/* Circular Social Connectors */}
+                            <View style={styles.socialHub}>
+                                <TouchableOpacity style={styles.socialGlassNode}>
+                                    <GoogleIcon stroke="#4fd1c5" size={22} />
+                                </TouchableOpacity>
+                                <TouchableOpacity style={styles.socialGlassNode}>
+                                    <Apple stroke="#4fd1c5" size={22} fill="#4fd1c5" />
+                                </TouchableOpacity>
+                                <TouchableOpacity style={styles.socialGlassNode}>
+                                    <XIcon stroke="#4fd1c5" size={22} />
+                                </TouchableOpacity>
+                            </View>
+                        </Animated.View>
                     </ScrollView>
                 </KeyboardAvoidingView>
             </SafeAreaView>
-        </BackgroundGradient>
+        </VortexMesh>
     );
 }
 
@@ -139,135 +120,131 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
     },
+    flexOne: {
+        flex: 1,
+    },
     topBar: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        paddingTop: 20,
-        paddingBottom: 10,
+        paddingHorizontal: 24,
+        paddingTop: 10,
+        zIndex: 10,
     },
-    iconButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    navCircle: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: 'rgba(79, 209, 197, 0.05)',
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.2)',
+        borderColor: 'rgba(79, 209, 197, 0.2)',
     },
-    signUpButton: {
+    regButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        backgroundColor: 'rgba(79, 209, 197, 0.05)',
         paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: 20,
+        paddingVertical: 10,
+        borderRadius: 22,
         borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.2)',
+        borderColor: 'rgba(79, 209, 197, 0.2)',
     },
-    signUpButtonText: {
-        color: '#fff',
-        fontSize: 14,
-        fontWeight: '600',
-        marginLeft: 6,
+    regButtonText: {
+        color: '#4fd1c5',
+        marginLeft: 8,
+        fontWeight: 'bold',
+        fontSize: 12,
+        letterSpacing: 1,
     },
-    scrollContent: {
+    centerContent: {
         flexGrow: 1,
-        paddingHorizontal: 32,
-        paddingTop: 20,
+        justifyContent: 'center', // This ensures the form is centered vertically
+        paddingHorizontal: 30,
     },
-    welcomeContainer: {
+    formCard: {
+        backgroundColor: 'rgba(255, 255, 255, 0.02)',
+        borderRadius: 40,
+        padding: 20,
+        width: '100%',
+        alignSelf: 'center',
+    },
+    textCenter: {
         alignItems: 'center',
-        marginBottom: 32,
-    },
-    welcomeText: {
-        color: '#ffffff',
-        fontSize: 28,
-        fontWeight: '300',
-        marginBottom: 4,
-        textAlign: 'center',
-    },
-    universeText: {
-        color: '#22d3ee',
-        fontSize: 32,
-        fontWeight: 'bold',
-        textAlign: 'center',
-        textShadowColor: 'rgba(34, 211, 238, 0.5)',
-        textShadowOffset: { width: 0, height: 0 },
-        textShadowRadius: 20,
-    },
-    header: {
-        alignItems: 'center',
-        marginBottom: 48,
-    },
-    title: {
-        color: '#fff',
-        fontSize: 48,
-        fontWeight: 'bold',
-        textAlign: 'center',
-    },
-    subtitle: {
-        color: '#94a3b8',
-        fontSize: 16,
-        marginTop: 8,
-        textAlign: 'center',
-    },
-    formContainer: {
         marginBottom: 40,
     },
-    forgotPassword: {
-        alignSelf: 'flex-end',
-        marginBottom: 20,
+    brandTitle: {
+        color: '#4fd1c5',
+        fontSize: 32,
+        fontWeight: '900',
+        letterSpacing: 4,
+        textShadowColor: 'rgba(79, 209, 197, 0.6)',
+        textShadowRadius: 15,
     },
-    forgotPasswordText: {
+    tagline: {
         color: '#fff',
-        opacity: 0.8,
+        opacity: 0.6,
         fontSize: 14,
-    },
-    signInButton: {
         marginTop: 8,
+        letterSpacing: 1,
     },
-    gradientButton: {
-        padding: 18,
-        borderRadius: 16,
+    formBody: {
+        gap: 16,
+    },
+    glassFrame: {
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        borderRadius: 15,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.1)',
+        paddingHorizontal: 20,
+        paddingVertical: 18,
+    },
+    input: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: '500',
+    },
+    recoveryLink: {
+        alignSelf: 'center',
+    },
+    recoveryText: {
+        color: '#4fd1c5',
+        fontSize: 13,
+        fontWeight: '600',
+        opacity: 0.8,
+    },
+    launchButton: {
+        backgroundColor: '#4fd1c5',
+        paddingVertical: 20,
+        borderRadius: 30, // Primary pill requirement
         alignItems: 'center',
-        shadowColor: '#22d3ee',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.4,
-        shadowRadius: 10,
+        marginTop: 10,
+        shadowColor: '#4fd1c5',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.3,
+        shadowRadius: 20,
         elevation: 10,
     },
-    buttonText: {
-        color: '#fff',
-        fontWeight: 'bold',
-        fontSize: 18,
-    },
-    socialContainer: {
-        alignItems: 'center',
-        marginTop: 'auto',
-        paddingBottom: 40,
-    },
-    socialText: {
-        color: '#94a3b8',
+    launchText: {
+        color: '#050a1a',
+        fontWeight: '900',
         fontSize: 16,
-        marginBottom: 20,
-        textAlign: 'center',
+        letterSpacing: 2,
     },
-    socialButtons: {
+    socialHub: {
         flexDirection: 'row',
         justifyContent: 'center',
         gap: 20,
+        marginTop: 50,
     },
-    socialIconButton: {
-        width: 50,
-        height: 50,
-        borderRadius: 25,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    socialGlassNode: {
+        width: 54,
+        height: 54,
+        borderRadius: 27,
+        backgroundColor: 'rgba(255, 255, 255, 0.03)',
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.2)',
+        borderColor: 'rgba(255, 255, 255, 0.1)',
     },
 });

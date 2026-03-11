@@ -23,8 +23,11 @@ const transporter = nodemailer.createTransport({
 
 export const sendResetPasswordEmail = async (email: string, token: string) => {
     const resetLink = `faithconnect://reset-password?token=${token}`;
-    const fallbackLink = `http://192.168.1.7:5001/api/auth/verify-reset?token=${token}`;
-    const expoLink = `exp://192.168.1.7:8083/--/auth/reset-password?token=${token}`;
+    const fallbackLink = `http://192.168.0.127:5001/api/auth/verify-reset?token=${token}`;
+    const expoLink = `exp://192.168.0.127:8081/--/Auth/reset-password?token=${token}`;
+
+    console.log(`📧 Attempting to send reset email to: ${email}`);
+    console.log(`🔗 Link: ${expoLink}`);
 
     try {
         const mailOptions = {
@@ -71,7 +74,7 @@ export const sendResetPasswordEmail = async (email: string, token: string) => {
 
 export const sendVerificationEmail = async (email: string, token: string) => {
     const verifyLink = `faithconnect://verify-email?token=${token}`;
-    const fallbackLink = `http://192.168.1.7:5001/api/auth/verify-email?token=${token}`;
+    const fallbackLink = `http://192.168.0.127:5001/api/auth/verify-email?token=${token}`;
 
     try {
         const mailOptions = {

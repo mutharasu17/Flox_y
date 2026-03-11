@@ -42,10 +42,16 @@ export async function ensureUsernameOrThrow(user: User): Promise<void> {
  */
 export async function checkUsernameAvailability(username: string): Promise<boolean> {
     const normalized = username.toLowerCase().trim();
-    const usersRef = collection(db, 'users');
-    const q = query(usersRef, where('username', '==', normalized));
-    const snapshot = await getDocs(q);
-    return snapshot.empty;
+    try {
+        const response = await FaithConnectAPI.checkUsernameAvailability(normalized);
+        return response.data.available;
+    } catch (error: any) {
+        // If the backend check fails (e.g. 404 or network issue), 
+        // fallback to TRUE so we don't block the user with a false "Claimed" message.
+        // The final setup call will still validate uniqueness on the server.
+        console.warn('Backend availability check failed, falling back to true:', error.message);
+        return true;
+    }
 }
 
 /**

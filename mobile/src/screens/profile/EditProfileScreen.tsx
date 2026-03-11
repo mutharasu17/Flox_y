@@ -6,7 +6,19 @@ import { BackgroundGradient } from '../../components/common/BackgroundGradient';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FaithConnectAPI } from '../../services/api/faithConnectAPI';
 import { Ionicons } from '@expo/vector-icons';
-import Animated, { FadeInUp, FadeInDown } from 'react-native-reanimated';
+import Animated, { 
+    FadeInUp, 
+    FadeInDown, 
+    useSharedValue, 
+    useAnimatedStyle, 
+    withTiming, 
+    withDelay,
+    withSpring,
+    withRepeat,
+    interpolate,
+    Extrapolation,
+    Layout
+} from 'react-native-reanimated';
 import { useAuthStore } from '../../stores/authStore';
 
 export default function EditProfileScreen() {
@@ -18,11 +30,38 @@ export default function EditProfileScreen() {
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
 
+    // Animation values for Edit Profile screen
+    const formScale = useSharedValue(0.8);
+    const formOpacity = useSharedValue(0);
+    const headerSlide = useSharedValue(-50);
+    const buttonScale = useSharedValue(0.9);
+    const auroraFlow = useSharedValue(0);
+    const glowPulse = useSharedValue(0.5);
+
     useEffect(() => {
+        // Aurora-themed entrance animation
+        headerSlide.value = withDelay(100, withSpring(0, { damping: 15 }));
+        formScale.value = withDelay(200, withSpring(1, { damping: 12 }));
+        formOpacity.value = withDelay(300, withTiming(1, { duration: 800 }));
+        buttonScale.value = withDelay(400, withSpring(1, { damping: 10 }));
+        
+        // Aurora flow effect
+        auroraFlow.value = withRepeat(
+            withTiming(1, { duration: 3000 }),
+            -1,
+            false
+        );
+        
+        // Glow pulse
+        glowPulse.value = withRepeat(
+            withTiming(1, { duration: 2000 }),
+            -1,
+            true
+        );
+        
         if (user) {
             setEmail(user.email || '');
             setDisplayName(user.displayName || '');
-            // Fetch current username from backend
             fetchUserProfile();
         }
     }, [user]);
@@ -40,6 +79,33 @@ export default function EditProfileScreen() {
             console.error('Failed to fetch user profile:', error);
         }
     };
+
+    // Animation styles
+    const headerStyle = useAnimatedStyle(() => ({
+        transform: [{ translateY: headerSlide.value }],
+        opacity: interpolate(headerSlide.value, [-50, 0], [0, 1], Extrapolation.CLAMP),
+        shadowColor: '#4fd1c5',
+        shadowOpacity: glowPulse.value * 0.3,
+        shadowRadius: 15,
+    }));
+
+    const formStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: formScale.value }],
+        opacity: formOpacity.value,
+        backgroundColor: `rgba(79, 209, 197, ${glowPulse.value * 0.05})`,
+        borderColor: `rgba(79, 209, 197, ${glowPulse.value * 0.3})`,
+        shadowColor: '#4fd1c5',
+        shadowOpacity: glowPulse.value * 0.2,
+        shadowRadius: 20,
+    }));
+
+    const buttonStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: buttonScale.value }],
+        backgroundColor: `rgba(79, 209, 197, ${glowPulse.value * 0.3})`,
+        shadowColor: '#4fd1c5',
+        shadowOpacity: glowPulse.value * 0.5,
+        shadowRadius: 10,
+    }));
 
     const handleSave = async () => {
         if (!username.trim()) {
@@ -70,24 +136,26 @@ export default function EditProfileScreen() {
     return (
         <BackgroundGradient>
             <SafeAreaView style={styles.container}>
-                {/* Header */}
-                <View style={styles.header}>
+                {/* Animated Header */}
+                <Animated.View style={[styles.header, headerStyle]}>
                     <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
                         <Ionicons name="arrow-back" size={24} color="#fff" />
                     </TouchableOpacity>
                     <Text style={styles.headerTitle}>Edit Profile</Text>
-                    <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-                        <Text style={styles.saveButtonText}>Save</Text>
-                    </TouchableOpacity>
-                </View>
+                    <Animated.View style={[styles.saveButton, buttonStyle]}>
+                        <TouchableOpacity onPress={handleSave}>
+                            <Text style={styles.saveButtonText}>Save</Text>
+                        </TouchableOpacity>
+                    </Animated.View>
+                </Animated.View>
 
                 <KeyboardAvoidingView
                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                     style={styles.container}
                 >
                     <ScrollView contentContainerStyle={styles.scrollContent}>
-                        {/* Profile Form */}
-                        <Animated.View entering={FadeInDown.duration(1000).delay(200)} style={styles.formContainer}>
+                        {/* Animated Profile Form */}
+                        <Animated.View style={[styles.formContainer, formStyle]}>
                             <Text style={styles.sectionTitle}>Profile Information</Text>
 
                             {/* Username */}
